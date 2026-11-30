@@ -1,7 +1,7 @@
 services:
   core:
     build: .                       # multi-arch image published by .github/workflows/docker.yml
-    image: ghcr.io/qutngfgmcload/argosbx-min:latest
+    image: ghcr.io/qutngfgmcload/myobstest:latest
     container_name: core
     restart: unless-stopped
     # Direct access needs a reachable public IP. For edge-only (NAT / no public IP) delete this whole `ports` block

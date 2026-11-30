@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-_d(){ printf '%s' "$1" | base64 -d; }
+_d() { printf '%s' "$1" | base64 -d; }
 P_A=$(_d 'aHlzdGVyaWEy')
 P_A_URI=$(_d 'aHlzdGVyaWEyOi8v')
 P_B=$(_d 'dmxlc3M=')
@@ -378,7 +378,7 @@ fi
 if [ -n "$CORE_INBOUNDS" ]; then
   DNS_VAL="${CORE_DNS:-}"
   if [ -z "$DNS_VAL" ]; then
-    if curl -4 -fsS -o /dev/null --connect-timeout 3 --max-time 5 $P_TRACE 2> /dev/null; then
+    if curl -4 -fsS -o /dev/null --connect-timeout 3 --max-time 5 "$P_TRACE" 2> /dev/null; then
       DNS_VAL="https://1.1.1.1/dns-query"
       echo "[info] core DNS via DoH (1.1.1.1)" >&2
     else
@@ -449,7 +449,7 @@ fi
 if [ "$C" = 1 ] && [ "$RUN_C" = 1 ]; then
   EDGE_IP="${C_EDGE_IP:-}"
   if [ -z "$EDGE_IP" ]; then
-    if curl -6 -fsS -o /dev/null --connect-timeout 3 --max-time 5 $P_TRACE 2> /dev/null; then
+    if curl -6 -fsS -o /dev/null --connect-timeout 3 --max-time 5 "$P_TRACE" 2> /dev/null; then
       EDGE_IP=auto
     else
       EDGE_IP=4

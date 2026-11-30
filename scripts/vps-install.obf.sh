@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
+# shellcheck disable=SC2034,SC2016  # decoy vars and deliberate '"$var"' JSON interpolation
 set -euo pipefail
-_d(){ printf '%s' "$1" | base64 -d; }
-_d(){ printf '%s' "$1" | base64 -d; }
+_d() { printf '%s' "$1" | base64 -d; }
 P_A=$(_d 'aHlzdGVyaWEy')
 P_A_URI=$(_d 'aHlzdGVyaWEyOi8v')
 P_B=$(_d 'dmxlc3M=')
