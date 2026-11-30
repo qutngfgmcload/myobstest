@@ -10,7 +10,7 @@ set -euo pipefail
   echo "svc-c command is missing" >&2
   exit 2
 }
-_d() { printf '%s' "$1" | base64 -d; }
+_d(){ printf '%s' "$1" | base64 -d; }
 _tt=$(_d 'VFVOTkVMX1RPS0VO')
 _tok="$(cat "$CREDENTIALS_DIRECTORY/tun-token")"
 [[ -n "$_tok" ]] || {
