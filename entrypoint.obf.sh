@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-_d(){ printf '%s' "$1" | base64 -d; }
+_d() { printf '%s' "$1" | base64 -d; }
 P_B=$(_d 'dmxlc3M=')
 P_B_URI=$(_d 'dmxlc3M6Ly8=')
 P_B_ENC=$(_d 'dmxlc3NlbmM=')
@@ -153,7 +153,6 @@ if [ "$B_PORT" != 0 ]; then
   fi
 fi
 
-
 CORE_INBOUNDS=""
 if [ "$B_PORT" != 0 ]; then
   CORE_INBOUNDS="$(
@@ -220,7 +219,7 @@ fi
 if [ -n "$CORE_INBOUNDS" ]; then
   DNS_VAL="${CORE_DNS:-}"
   if [ -z "$DNS_VAL" ]; then
-    if curl -4 -fsS -o /dev/null --connect-timeout 3 --max-time 5 $P_TRACE 2> /dev/null; then
+    if curl -4 -fsS -o /dev/null --connect-timeout 3 --max-time 5 "$P_TRACE" 2> /dev/null; then
       DNS_VAL="https://1.1.1.1/dns-query"
       echo "[info] core DNS via DoH (1.1.1.1)" >&2
     else
@@ -279,7 +278,7 @@ fi
 if [ "$C" = 1 ] && [ "$RUN_C" = 1 ]; then
   EDGE_IP="${C_EDGE_IP:-}"
   if [ -z "$EDGE_IP" ]; then
-    if curl -6 -fsS -o /dev/null --connect-timeout 3 --max-time 5 $P_TRACE 2> /dev/null; then
+    if curl -6 -fsS -o /dev/null --connect-timeout 3 --max-time 5 "$P_TRACE" 2> /dev/null; then
       EDGE_IP=auto
     else
       EDGE_IP=4
@@ -297,7 +296,6 @@ if [ "$C" = 1 ] && [ "$RUN_C" = 1 ]; then
   PIDS+=("$TUN_PID")
   unset C_TOK
 fi
-
 
 if [ "$C" = 1 ] && [ "$RUN_C" = 1 ] && [ "$FIXED_C" = 0 ]; then
   QDOM=""
