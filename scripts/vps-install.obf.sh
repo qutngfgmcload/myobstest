@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-_d(){ printf '%s' "$1" | base64 -d; }
-_d(){ printf '%s' "$1" | base64 -d; }
+_d() { printf '%s' "$1" | base64 -d; }
 P_B=$(_d 'dmxlc3M=')
 P_B_URI=$(_d 'dmxlc3M6Ly8=')
 P_B_ENC=$(_d 'dmxlc3NlbmM=')
@@ -10,8 +9,13 @@ P_MLK=$(_d 'bWxrZW03Njh4MjU1MTlwbHVz')
 P_TUN=$(_d 'dHVubmVs')
 P_TT=$(_d 'VFVOTkVMX1RPS0VO')
 P_XA=$(_d 'WFJBWV9MT0NBVElPTl9BU1NFVA==')
+# The three P_* constants below are intentional decoys (obfuscation); they are
+# assigned but never read. Keep them so the decoy set stays complete.
+# shellcheck disable=SC2034
 P_QT=$(_d 'cXVpY2t0dW5uZWw=')
+# shellcheck disable=SC2034
 P_TCF=$(_d 'dHJ5Y2xvdWRmbGFyZS5jb20=')
+# shellcheck disable=SC2034
 P_TRACE=$(_d 'aHR0cHM6Ly93d3cuY2xvdWRmbGFyZS5jb20vY2RuLWNnaS90cmFjZQ==')
 umask 077
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -135,13 +139,13 @@ fetch() {
   }
 }
 echo "[2/6] binaries (pinned, verified) ..."
-if [ ! -x "$DIR/bin/svc-b" ] || ! "$DIR/bin/svc-b" version 2> /dev/null | grep -q "$CORE_B_VERSION"; then
+if [ ! -x "$DIR/bin/svc-b" ] || ! grep -q "$CORE_B_VERSION" < <("$DIR/bin/svc-b" version 2> /dev/null); then
   fetch "$(_d 'aHR0cHM6Ly9naXRodWIuY29tL1hUTFMvWHJheS1jb3JlL3JlbGVhc2VzL2Rvd25sb2FkL3Y=')${CORE_B_VERSION}$(_d 'L1hyYXktbGludXgt')${CORE_B_ARCH}.zip" "$CORE_B_SHA" "$TMP_DIR/xr.zip"
   unzip -q -o "$TMP_DIR/xr.zip" "$(_d 'eHJheQ==')" -d "$DIR/bin"
   mv "$DIR/bin/$(_d 'eHJheQ==')" "$DIR/bin/svc-b"
   chmod 0755 "$DIR/bin/svc-b"
 fi
-if [ "$C" = 1 ] && { [ ! -x "$DIR/bin/svc-c" ] || ! "$DIR/bin/svc-c" --version 2> /dev/null | grep -q "$CORE_C_VERSION"; }; then
+if [ "$C" = 1 ] && { [ ! -x "$DIR/bin/svc-c" ] || ! grep -q "$CORE_C_VERSION" < <("$DIR/bin/svc-c" --version 2> /dev/null); }; then
   fetch "$(_d 'aHR0cHM6Ly9naXRodWIuY29tL2Nsb3VkZmxhcmUvY2xvdWRmbGFyZWQvcmVsZWFzZXMvZG93bmxvYWQv')${CORE_C_VERSION}$(_d 'L2Nsb3VkZmxhcmVkLWxpbnV4LQ==')${CORE_C_ARCH}" "$CORE_C_SHA" "$TMP_DIR/svc-c"
   install -m 0755 "$TMP_DIR/svc-c" "$DIR/bin/svc-c"
 fi
@@ -164,7 +168,7 @@ KEY="$DIR/data/key.pem"
 cert_valid() {
   [ -s "$CERT" ] && [ -s "$KEY" ] &&
     openssl x509 -checkend 2592000 -noout -in "$CERT" > /dev/null 2>&1 &&
-    openssl x509 -in "$CERT" -noout -text 2> /dev/null | grep -qE "DNS:${DOMAIN//./\\.}([, ]|$)"
+    grep -qE "DNS:${DOMAIN//./\\.}([, ]|$)" < <(openssl x509 -in "$CERT" -noout -text 2> /dev/null)
 }
 disable_acme_auto_upgrade() {
   local account_conf="$HOME/.acme.sh/account.conf"
@@ -183,7 +187,7 @@ if [ -n "$DOMAIN" ] && ! cert_valid; then
   { [ -z "$RIP" ] || [ -z "$DIP" ] || [ "$RIP" = "$DIP" ]; } ||
     echo "[warn] $DOMAIN resolves to $DIP but this host looks like $RIP - the A record must point here, DNS-only" >&2
   ACME="$HOME/.acme.sh/acme.sh"
-  if [ ! -x "$ACME" ] || ! "$ACME" --version 2> /dev/null | grep -q "$ACME_VERSION"; then
+  if [ ! -x "$ACME" ] || ! grep -q "$ACME_VERSION" < <("$ACME" --version 2> /dev/null); then
     ACME_SRC="$TMP_DIR/acme-src"
     git clone --quiet --depth 1 --branch "$ACME_VERSION" https://github.com/acmesh-official/acme.sh.git "$ACME_SRC"
     printf '%s\n' 'github@neilpang.com namespaces="git" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBTjI0HBJn3uhfT2DsNcFybfAZi3ADbIacMpz1BItKdB' > "$TMP_DIR/acme-allowed-signers"
@@ -192,7 +196,7 @@ if [ -n "$DOMAIN" ] && ! cert_valid; then
     git -C "$ACME_SRC" archive --format=tar --prefix=acme.sh/ "$ACME_VERSION" | tar -xf - -C "$TMP_DIR/acme-release"
     "$TMP_DIR/acme-release/acme.sh/acme.sh" --install --home "$HOME/.acme.sh" --config-home "$HOME/.acme.sh" --cert-home "$HOME/.acme.sh" -m "admin@${DOMAIN#*.}" > /dev/null 2>&1
     ACME="$HOME/.acme.sh/acme.sh"
-    if [ ! -x "$ACME" ] || ! "$ACME" --version 2> /dev/null | grep -q "$ACME_VERSION"; then
+    if [ ! -x "$ACME" ] || ! grep -q "$ACME_VERSION" < <("$ACME" --version 2> /dev/null); then
       echo "[error] verified acme.sh $ACME_VERSION installation failed" >&2
       exit 1
     fi
@@ -205,7 +209,7 @@ if [ -n "$DOMAIN" ] && ! cert_valid; then
         exit 1
       }
   else
-    ss -ltn 2> /dev/null | grep -q ':80 ' && {
+    grep -q ':80 ' < <(ss -ltn 2> /dev/null) && {
       echo "[error] TCP 80 busy - free it or use CF_TOKEN (DNS-01)" >&2
       exit 1
     }
@@ -243,7 +247,6 @@ VE_RE='^'"$P_MLK"'\.(native|xorpub|random)\.[0-9a-z]+\.[A-Za-z0-9_-]+$'
 }
 find "$DIR/data" -maxdepth 1 -type f -exec chmod 0600 {} +
 
-
 echo "[4/6] Service B config ..."
 XH_TLS=""
 if [ -n "$DOMAIN" ]; then
@@ -252,14 +255,17 @@ if [ -n "$DOMAIN" ]; then
 fi
 C_INBOUND=""
 if [ "$C" = 1 ]; then
-  C_INBOUND=',{
+  C_INBOUND=$(cat << JSON_IN
+,{
       "tag": "in-c",
       "listen": "127.0.0.1",
-      "port": '"$C_IN_PORT"',
+      "port": $C_IN_PORT,
       "protocol": "$P_B",
-      "settings": { "clients": [ { "id": "'"$UUID"'" } ], "decryption": "'"$C_DEC"'" },
-      "streamSettings": { "network": "$P_XH", "${P_XH}Settings": { "path": "'"$XH_PATH"'", "mode": "auto" } }
-    }'
+      "settings": { "clients": [ { "id": "$UUID" } ], "decryption": "$C_DEC" },
+      "streamSettings": { "network": "$P_XH", "${P_XH}Settings": { "path": "$XH_PATH", "mode": "auto" } }
+    }
+JSON_IN
+  )
 fi
 cat > "$DIR/etc/svc-b.json" << JSON
 {
