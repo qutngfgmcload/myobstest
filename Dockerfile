@@ -41,7 +41,10 @@ RUN set -eu; \
     /out/svc-b version | head -n1; /out/svc-c --version
 
 FROM debian:bookworm-slim
+# Upgrade base OS packages to the latest Debian security patches (fixes
+# Trivy CRITICAL/HIGH findings in util-linux, glibc, linux-pam, zlib, zstd).
 RUN apt-get update \
+ && apt-get upgrade -y \
  && apt-get install -y --no-install-recommends ca-certificates curl openssl perl-base tini \
  && rm -rf /var/lib/apt/lists/* \
  && useradd --system --uid 10001 --no-create-home --shell /usr/sbin/nologin app \
