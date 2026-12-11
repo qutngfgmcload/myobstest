@@ -255,7 +255,8 @@ if [ -n "$DOMAIN" ]; then
 fi
 C_INBOUND=""
 if [ "$C" = 1 ]; then
-  C_INBOUND=$(cat << JSON_IN
+  C_INBOUND=$(
+    cat << JSON_IN
 ,{
       "tag": "in-c",
       "listen": "127.0.0.1",
